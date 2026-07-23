@@ -1,0 +1,41 @@
+// AmigoFrank Core — Prisma schema
+// Fase de desarrollo: Módulo 1 (Configuración)
+// Solo se define aquí lo que el Módulo 1 necesita. Los demás modelos
+// (Cliente, Equipo, Orden, etc.) se agregan cuando se desarrolle su módulo,
+// respetando el modelo de datos aprobado en la Fase 3.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+/// Registro único de configuración del negocio.
+/// Por diseño (Fase 3, Entregable 1) esta tabla siempre tiene exactamente
+/// una fila. No se modela como catálogo ni lista.
+model Configuracion {
+  id                            String   @id @default(uuid())
+
+  // Datos del negocio
+  nombreNegocio                 String
+  telefonoWhatsapp              String
+  direccion                     String?
+
+  // Parámetros operativos que otros módulos futuros van a leer como reglas
+  plazoAbandonoDias             Int      @default(60)
+  diasRetencionContrasenas      Int      @default(30)
+  anticipoPorcentajeDefecto     Int      @default(50)
+  garantiaDiasDefecto           Int      @default(30)
+
+  // Texto legal mostrado al capturar autorizaciones (pruebas / respaldo)
+  textoAutorizacionPruebas      String
+  textoAutorizacionRespaldo     String
+
+  creadoEn                      DateTime @default(now())
+  actualizadoEn                 DateTime @updatedAt
+
+  @@map("configuracion")
+}

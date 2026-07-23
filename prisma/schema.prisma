@@ -1,8 +1,7 @@
 // AmigoFrank Core — Prisma schema
-// Fase de desarrollo: Módulo 1 (Configuración)
-// Solo se define aquí lo que el Módulo 1 necesita. Los demás modelos
-// (Cliente, Equipo, Orden, etc.) se agregan cuando se desarrolle su módulo,
-// respetando el modelo de datos aprobado en la Fase 3.
+// Fase de desarrollo: Módulo 1 (Configuración) + Módulo 2 (Clientes)
+// Los demás modelos (Equipo, Orden, etc.) se agregan cuando se desarrolle
+// su módulo, respetando el modelo de datos aprobado en la Fase 3.
 
 datasource db {
   provider = "postgresql"
@@ -38,4 +37,56 @@ model Configuracion {
   actualizadoEn                 DateTime @updatedAt
 
   @@map("configuracion")
+}
+
+/// Distingue si el cliente es una persona física o una persona moral (empresa).
+/// Afecta qué campos tienen sentido capturar (ej. RFC con régimen distinto,
+/// razón social vs. nombre) — hoy solo se usa para clasificar, sin lógica
+/// adicional todavía.
+enum TipoCliente {
+  persona_fisica
+  persona_moral
+}
+
+/// Cliente de AmigoFrank (Fase 3, Entregable 1, sección 1.1 — con los
+/// ajustes aprobados al iniciar el Módulo 2: sin método de pago preferido
+/// [pertenece a un futuro módulo de ventas/cobros], con rfc, tipoCliente,
+/// telefono renombrado, aceptaWhatsApp, fechaUltimoServicio, razonSocial
+/// [antes "empresa"] y observacionesInternas separado de notas).
+/// `notas` es información que puede compartirse con el cliente si hace
+/// falta (ej. "prefiere que le hablen después de las 6pm");
+/// `observacionesInternas` es exclusivamente para uso interno del operador
+/// (ej. "cliente conflictivo, pedir anticipo completo").
+model Cliente {
+  id                    String      @id @default(uuid())
+
+  nombre                String
+  telefono              String      @unique
+  correo                String?
+  direccion             String?
+  razonSocial           String?
+  rfc                   String?
+  tipoCliente           TipoCliente @default(persona_fisica)
+  aceptaWhatsApp        Boolean     @default(true)
+  referidoPor           String?
+  notas                 String?
+  observacionesInternas String?
+
+  /// Se actualizará desde el módulo de Órdenes cuando exista; hoy queda
+  /// nullable y sin escritor — pensado para reportes/indicadores futuros.
+  fechaUltimoServicio   DateTime?
+
+  activo                Boolean     @default(true)
+
+  // Auditoría básica: quién creó/modificó el registro. Hoy con un solo
+  // operador estos valores son casi siempre el mismo texto fijo, pero
+  // capturarlos desde ahora evita una migración posterior cuando exista
+  // más de un usuario.
+  creadoPor             String?
+  actualizadoPor        String?
+
+  creadoEn              DateTime    @default(now())
+  actualizadoEn         DateTime    @updatedAt
+
+  @@map("clientes")
 }
